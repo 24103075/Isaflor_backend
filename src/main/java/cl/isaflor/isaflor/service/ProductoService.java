@@ -12,12 +12,14 @@ import cl.isaflor.isaflor.dto.ProductoDTO;
 import cl.isaflor.isaflor.model.Categoria;
 import cl.isaflor.isaflor.model.Producto;
 import cl.isaflor.isaflor.repository.CategoriaRepository;
+import cl.isaflor.isaflor.repository.ImagenRepository;
 import cl.isaflor.isaflor.repository.ProductoRepository;
 
 @Service
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
+    private final ImagenRepository imagenRepository;
     private final ProductoValidaciones productoValidaciones;
     private final CategoriaRepository categoriaRepository;
 
@@ -26,10 +28,12 @@ public class ProductoService {
 
     public ProductoService(
             ProductoRepository productoRepository,
+            ImagenRepository imagenRepository,
             ProductoValidaciones productoValidaciones,
             CategoriaRepository categoriaRepository) {
 
         this.productoRepository = productoRepository;
+        this.imagenRepository = imagenRepository;
         this.productoValidaciones = productoValidaciones;
         this.categoriaRepository = categoriaRepository;
     }
@@ -52,11 +56,6 @@ public class ProductoService {
 
         return productoValidaciones.convertirADTO(producto);
     }
-
-
-    // =========================================
-    // GUARDAR PRODUCTO
-    // =========================================
 
     @Transactional
     public ProductoDTO guardarProducto(Producto producto) {
@@ -128,10 +127,6 @@ public class ProductoService {
                 productoGuardado);
     }
 
-
-    // =========================================
-    // ACTUALIZAR PRODUCTO
-    // =========================================
 
     @Transactional
     public ProductoDTO actualizarProducto(
@@ -284,12 +279,14 @@ public class ProductoService {
     // ELIMINAR PRODUCTO
     // =========================================
 
+    @Transactional
     public String eliminarProducto(Integer id) {
 
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(
                         "No se encontro el producto con ID: " + id));
 
+        imagenRepository.deleteByProducto_IdProducto(id);
         productoRepository.delete(producto);
 
         return "Producto eliminado correctamente";
