@@ -8,5 +8,5 @@ import cl.isaflor.isaflor.model.Imagen;
 @Repository 
 public interface ImagenRepository extends JpaRepository<Imagen, Integer>{
 
-    
+    void deleteByProducto_IdProducto(Integer idProducto);
 }

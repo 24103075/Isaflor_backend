@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.inOrder;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -18,8 +19,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import cl.isaflor.isaflor.dto.ProductoDTO;
 import cl.isaflor.isaflor.model.Categoria;
+import cl.isaflor.isaflor.model.Imagen;
 import cl.isaflor.isaflor.model.Producto;
 import cl.isaflor.isaflor.repository.CategoriaRepository;
+import cl.isaflor.isaflor.repository.ImagenRepository;
 import cl.isaflor.isaflor.repository.ProductoRepository;
 import cl.isaflor.isaflor.service.ProductoService;
 import cl.isaflor.isaflor.service.ProductoValidaciones;
@@ -33,6 +36,9 @@ public class ProductoServiceTest {
 
     @MockitoBean
     private ProductoRepository productoRepository;
+
+    @MockitoBean
+    private ImagenRepository imagenRepository;
 
     @MockitoBean
     private CategoriaRepository categoriaRepository;
@@ -319,11 +325,15 @@ public class ProductoServiceTest {
         verify(productoRepository, never()).save(any(Producto.class));
     }
 
-    // PRUEBA ELIMINAR PRODUCTO
+    // PRUEBA ELIMINAR PRODUCTO CON IMAGENES
     @Test
-    void testEliminarProducto_Exitoso() {
+    void testEliminarProducto_ConImagenes() {
 
         Producto producto = crearProducto();
+        Imagen imagen = new Imagen();
+        imagen.setIdImagen(1);
+        imagen.setProducto(producto);
+        producto.setImagenes(List.of(imagen));
 
         when(productoRepository.findById(1))
                 .thenReturn(Optional.of(producto));
@@ -333,7 +343,28 @@ public class ProductoServiceTest {
         assertNotNull(resultado);
         assertEquals("Producto eliminado correctamente", resultado);
 
-        verify(productoRepository, times(1)).delete(producto);
+        var orden = inOrder(imagenRepository, productoRepository);
+        orden.verify(imagenRepository).deleteByProducto_IdProducto(1);
+        orden.verify(productoRepository).delete(producto);
+    }
+
+    // PRUEBA ELIMINAR PRODUCTO SIN IMAGENES
+    @Test
+    void testEliminarProducto_SinImagenes() {
+
+        Producto producto = crearProducto();
+        producto.setImagenes(List.of());
+
+        when(productoRepository.findById(1))
+                .thenReturn(Optional.of(producto));
+
+        String resultado = productoService.eliminarProducto(1);
+
+        assertEquals("Producto eliminado correctamente", resultado);
+
+        var orden = inOrder(imagenRepository, productoRepository);
+        orden.verify(imagenRepository).deleteByProducto_IdProducto(1);
+        orden.verify(productoRepository).delete(producto);
     }
 
     // PRUEBA ELIMINAR PRODUCTO INEXISTENTE
