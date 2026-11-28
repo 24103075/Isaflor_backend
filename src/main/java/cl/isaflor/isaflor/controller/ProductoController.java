@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cl.isaflor.isaflor.dto.OfertaDTO;
 import cl.isaflor.isaflor.dto.ProductoDTO;
+import cl.isaflor.isaflor.model.Categoria;
 import cl.isaflor.isaflor.model.Producto;
 import cl.isaflor.isaflor.service.ProductoService;
 
@@ -101,9 +102,23 @@ public class ProductoController {
     @ApiResponse(responseCode = "404", description = "Producto no encontrado")
     public ResponseEntity<?> actualizar(
             @PathVariable Integer id,
-            @Valid @RequestBody Producto producto) {
+            @Valid @RequestBody ProductoDTO datos) {
 
         try {
+            Producto producto = new Producto();
+            producto.setCodigoProducto(datos.getCodigoProducto());
+            producto.setNombreProducto(datos.getNombreProducto());
+            producto.setDescripcion(datos.getDescripcion());
+            producto.setPrecioProducto(datos.getPrecioProducto());
+            producto.setStockProducto(datos.getStockProducto());
+            producto.setStockCritico(datos.getStockCritico());
+            producto.setPesoProducto(datos.getPesoProducto());
+            producto.setPesoVolumetrico(datos.getPesoVolumetrico());
+
+            Categoria categoria = new Categoria();
+            categoria.setIdCategoria(datos.getIdCategoria());
+            producto.setCategoria(categoria);
+
             ProductoDTO actualizado =
                     productoService.actualizarProducto(id, producto);
 
