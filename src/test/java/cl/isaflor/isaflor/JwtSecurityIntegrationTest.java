@@ -1,6 +1,8 @@
 package cl.isaflor.isaflor;
 
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -76,6 +78,32 @@ class JwtSecurityIntegrationTest {
                 .thenReturn(Optional.of(administrador));
         when(usuarioRepository.findByCorreoIgnoreCase("cliente@example.cl"))
                 .thenReturn(Optional.of(cliente));
+    }
+
+    @Test
+    void openApiAsociaBearerSoloALasOperacionesProtegidasDeProductos() throws Exception {
+        MvcResult resultado = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode paths = objectMapper.readTree(
+                resultado.getResponse().getContentAsString()).path("paths");
+        JsonNode productos = paths.path("/api/v1/productos");
+        JsonNode producto = paths.path("/api/v1/productos/{id}");
+
+        assertFalse(productos.path("get").has("security"));
+        assertFalse(producto.path("get").has("security"));
+        assertBearerAuth(productos.path("post"));
+        assertBearerAuth(producto.path("put"));
+        assertBearerAuth(paths.path("/api/v1/productos/{id}/oferta").path("patch"));
+        assertBearerAuth(producto.path("delete"));
+    }
+
+    private void assertBearerAuth(JsonNode operation) {
+        JsonNode security = operation.path("security");
+        assertTrue(security.isArray());
+        assertTrue(security.elements().hasNext());
+        assertTrue(security.get(0).has("bearerAuth"));
     }
 
     @Test
