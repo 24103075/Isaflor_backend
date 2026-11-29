@@ -1,0 +1,19 @@
+
+services:
+  isaflor-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: isaflor-backend
+    ports:
+      - "10000:10000"
+    environment:
+      PORT: 10000
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      IMGBB_API_URL: ${IMGBB_API_URL}
+      IMGBB_API_KEY: ${IMGBB_API_KEY}
+    restart: unless-stopped

@@ -1,4 +1,5 @@
-tarjet/
+target/
 .git/
 .vscode/
-.env/
+.env
+.env.*
