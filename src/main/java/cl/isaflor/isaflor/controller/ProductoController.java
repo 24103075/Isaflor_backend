@@ -25,6 +25,7 @@ import cl.isaflor.isaflor.service.ProductoService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -73,6 +74,7 @@ public class ProductoController {
 
     // GUARDAR PRODUCTO
     @PostMapping
+    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Crear producto",
             description = "Registra un nuevo producto")
     @ApiResponse(responseCode = "201", description = "Producto creado correctamente")
@@ -95,6 +97,7 @@ public class ProductoController {
 
     // ACTUALIZAR PRODUCTO
     @PutMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Actualizar producto",
             description = "Actualiza los datos de un producto existente")
     @ApiResponse(responseCode = "200", description = "Producto actualizado correctamente")
@@ -133,6 +136,7 @@ public class ProductoController {
 
     // GESTIONAR OFERTA
     @PatchMapping("/{id}/oferta")
+    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Gestionar oferta",
             description = "Activa, modifica o desactiva la oferta de un producto")
     @ApiResponse(responseCode = "200", description = "Oferta actualizada correctamente")
@@ -158,6 +162,7 @@ public class ProductoController {
 
     // ELIMINAR PRODUCTO
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Eliminar producto",
             description = "Elimina un producto segun su identificador")
     @ApiResponse(responseCode = "200", description = "Producto eliminado correctamente")
